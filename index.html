@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test page</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --text: #14213d;
+    --muted: #5b6b86;
+    --accent: #2f5bea;
+    --accent-text: #ffffff;
+    --border: #d3dbe8;
+    --ok: #17803d;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1524; --surface: #172138; --text: #e8edf7; --muted: #94a3bf;
+      --accent: #7d9bff; --accent-text: #0e1524; --border: #2b3855; --ok: #5fd58a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1524; --surface: #172138; --text: #e8edf7; --muted: #94a3bf;
+    --accent: #7d9bff; --accent-text: #0e1524; --border: #2b3855; --ok: #5fd58a;
+    color-scheme: dark;
+  }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 18px 40px; }
+  h1 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 14px;
+  }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  button, input {
+    font: inherit; color: inherit; border-radius: 8px;
+    border: 1px solid var(--border); padding: 9px 14px; background: var(--surface);
+  }
+  button { cursor: pointer; background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 600; }
+  button.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  button:active { transform: translateY(1px); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input { width: 100%; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .count { font-size: 2.4rem; font-weight: 700; min-width: 2.5ch; font-variant-numeric: tabular-nums; }
+  .out { margin: 10px 0 0; color: var(--muted); min-height: 1.5em; overflow-wrap: anywhere; }
+  .clock { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .status { color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test page</h1>
+  <p class="lead">HTML, CSS and JavaScript in one file. <span class="status" id="status">Checking JS…</span></p>
+
+  <section>
+    <h2>Counter</h2>
+    <div class="row">
+      <button id="dec" class="ghost" aria-label="Decrease">−</button>
+      <span class="count" id="count" aria-live="polite">0</span>
+      <button id="inc" aria-label="Increase">+</button>
+      <button id="reset" class="ghost">Reset</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Live echo</h2>
+    <input id="echo" type="text" placeholder="Type something" autocomplete="off">
+    <p class="out" id="echoOut"></p>
+  </section>
+
+  <section>
+    <h2>Clock</h2>
+    <div class="clock" id="clock"></div>
+  </section>
+
+  <section>
+    <h2>Theme</h2>
+    <div class="row">
+      <button id="theme">Switch theme</button>
+      <span class="out" id="themeOut" style="margin:0"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  $('status').textContent = 'JavaScript is running.';
+
+  let n = 0;
+  const render = () => { $('count').textContent = n; };
+  $('inc').onclick = () => { n++; render(); };
+  $('dec').onclick = () => { n--; render(); };
+  $('reset').onclick = () => { n = 0; render(); };
+
+  $('echo').addEventListener('input', (e) => {
+    const v = e.target.value;
+    $('echoOut').textContent = v ? `You typed: ${v} (${v.length} characters)` : '';
+  });
+
+  const tick = () => { $('clock').textContent = new Date().toLocaleTimeString(); };
+  tick(); setInterval(tick, 1000);
+
+  const root = document.documentElement;
+  const isDark = () => root.dataset.theme
+    ? root.dataset.theme === 'dark'
+    : matchMedia('(prefers-color-scheme: dark)').matches;
+  const label = () => { $('themeOut').textContent = `Current: ${isDark() ? 'dark' : 'light'}`; };
+  $('theme').onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; label(); };
+  label();
+</script>
+</body>
+</html>
